@@ -1,12 +1,11 @@
 # invoice-pdf
 
 [![CI](https://github.com/GomuGomuNo01/invoice-pdf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GomuGomuNo01/invoice-pdf/actions/workflows/ci.yml)
-[![Surveillance du site](https://github.com/GomuGomuNo01/invoice-pdf/actions/workflows/surveillance.yml/badge.svg)](https://github.com/GomuGomuNo01/invoice-pdf/actions/workflows/surveillance.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Application web pour faire ses factures en quelques minutes : on remplit un formulaire simple, l'aperçu se met à jour en direct, et on télécharge un PDF propre au format A4.
 
-**En ligne : https://invoice-pdf-hxrd.onrender.com**
+**En ligne : voir le champ « About » du dépôt (hébergée sur Streamlit Community Cloud).**
 
 ![Formulaire et aperçu, thème clair](captures/bureau-clair.png)
 
@@ -35,78 +34,61 @@ Exemple de PDF : [captures/facture-exemple.pdf](captures/facture-exemple.pdf). L
 ## Architecture
 
 ```
-Navigateur (React)  --HTTPS-->  Render (Cloudflare)  -->  Spring Boot
-  formulaire, aperçu,                                      - sert l'interface
-  calcul en direct,                                        - valide la facture
-  thème, coordonnées                                       - calcule les montants
-  mémorisées                                               - fabrique le PDF (Thymeleaf + OpenHTMLToPDF)
+Navigateur (React)  --HTTPS-->  Streamlit Community Cloud  -->  app.py (st.App)
+  formulaire, aperçu,                                           - sert l'interface compilée (webapp/static)
+  calcul en direct,                                             - valide la facture (facture/validation.py)
+  thème, coordonnées                                            - calcule les montants (facture/calcul.py)
+  mémorisées                                                    - fabrique le PDF (facture/rendu.py, fpdf2)
 ```
 
 | Partie | Technologies |
 |---|---|
-| Backend | Java 21, Spring Boot 4.2, Thymeleaf, OpenHTMLToPDF (PDFBox 3), springdoc |
-| Frontend | React 19, TypeScript 5.9, Vite 8, Zod 4, Vitest, Playwright, axe |
+| Serveur | Python 3.12, Streamlit 1.65 (`st.App` : routes Starlette), fpdf2 |
+| Frontend | React 19, TypeScript, Vite, Zod 4, Vitest, Playwright, axe |
 | Police du PDF | Carlito (licence OFL, métriquement compatible avec Calibri), embarquée |
-| Hébergement | Render (offre gratuite, Francfort), image Docker unique |
+| Hébergement | Streamlit Community Cloud (gratuit) |
 | Intégration continue | GitHub Actions, Dependabot, gitleaks |
+
+L'interface compilée est **versionnée** dans `webapp/static` : Streamlit Community Cloud n'exécute pas npm. La CI refuse une interface qui n'est pas à jour avec `frontend/`.
 
 ## Démarrage local
 
-Prérequis : Java 21 et Node 24. Maven est fourni par le wrapper (`mvnw`).
+Prérequis : Python 3.12 et Node 24.
 
 1. Activer les garde-fous Git (une fois par clone) :
    ```
    git config core.hooksPath .githooks
    ```
-2. Facultatif : copier `.env.example` en `.env` pour préremplir l'émetteur (fichier jamais versionné, lu en UTF-8).
-3. Backend (port 8080) :
+2. Facultatif : copier `.env.example` en `.env` pour préremplir l'émetteur (fichier jamais versionné).
+3. Serveur (port 8501) :
    ```
-   cd backend
-   ./mvnw spring-boot:run
+   python -m venv .venv
+   .venv/Scripts/pip install -r requirements-dev.txt     (Linux et macOS : .venv/bin/pip)
+   .venv/Scripts/python -m streamlit run app.py
    ```
-   Sous Windows : `.\mvnw.cmd spring-boot:run`.
-4. Frontend (port 5173, appels `/api` relayés vers le backend) :
-   ```
-   cd frontend
-   npm install
-   npm run dev
-   ```
+4. Ouvrir http://localhost:8501.
 
-Ouvrir http://localhost:5173. Documentation de l'API en local : http://localhost:8080/api/docs (désactivée en production).
-
-Avec Docker : `docker compose up --build`, puis http://localhost:8081.
+Pour modifier l'interface : `cd frontend`, `npm install`, `npm run dev` (port 5173, appels `/api` relayés vers le serveur) ; puis `npm run build` met à jour `webapp/static` (à commiter).
 
 ## Tests
 
 ```
-cd backend && ./mvnw verify        # calculs, formats, API, PDF (contenu, pagination), sécurité, anti-veille
+python -m pytest                   # calculs, formats, validation, API, contenu et pagination du PDF, limites
 cd frontend && npm test            # calculs exacts, validation, parcours, thème, Recommencer
 cd frontend && npm run lint        # ESLint, dont l'accessibilité (jsx-a11y)
-cd frontend && npm run test:e2e    # Playwright : parcours complet, accessibilité (axe), mobile, thème sombre
+cd frontend && npm run test:e2e    # Playwright sur Streamlit : parcours, accessibilité (axe), mobile, thème sombre
 cd frontend && npm run captures    # regénère le dossier captures/
 ```
 
-La CI exécute aussi trois essais Docker : la pile locale (nginx), la pile auto-hébergée (Caddy, HTTPS, accès restreint) et l'image unique dans les conditions de l'offre gratuite (512 Mo, lecture seule).
-
 ## Mise en ligne et exploitation
 
-### Render (hébergement actuel)
-
-Le `Dockerfile` à la racine construit une image unique : Spring Boot sert l'interface et l'API (profil `prod`, réglée pour 512 Mo). `render.yaml` décrit le service, et Render redéploie chaque nouveau commit de `main`.
+Hébergement : Streamlit Community Cloud (share.streamlit.io), dépôt `GomuGomuNo01/invoice-pdf`, branche `main`, fichier `app.py`. Chaque nouveau commit de `main` redéploie l'application. Les routes ne se rechargent qu'au démarrage : après un changement de routes, utiliser « Reboot app ».
 
 | Besoin | Outil |
 |---|---|
-| Ce qui est en ligne | `GET /api/v1/version` (version et commit) |
-| Vérifier le site | `sh scripts/verifier-en-ligne.sh https://invoice-pdf-hxrd.onrender.com [--limite]` |
-| Après chaque fusion dans `main` | Workflow « Vérification après déploiement » : attend le commit en ligne, puis vérifie le site |
-| Surveillance | Workflow « Surveillance du site » : santé toutes les 10 minutes, vérification complète le lundi, e-mail en cas d'échec |
-| Éviter la mise en veille | L'application appelle sa santé publique toutes les 10 minutes (`INVOICE_KEEP_AWAKE_URL`) ; la surveillance GitHub la réveille si besoin |
-
-L'offre gratuite de Render endort un service après 15 minutes sans visite et propose 750 heures par mois, de quoi garder un seul service éveillé en permanence.
-
-### Auto-hébergement (serveur avec Caddy)
-
-La pile `deploy/` place Caddy (HTTPS automatique, accès restreint facultatif, santé publique `/sante`) devant nginx et le backend. Les images se publient sur ghcr.io par étiquette de version sur `main` (workflow « Publication », avec SBOM et attestation de provenance). Détails : `deploy/.env.prod.example`, et `scripts/tester-prod.sh` pour l'essai complet.
+| Réglages (émetteur par défaut, mentions légales) | Settings > Secrets de l'application (mêmes noms que `.env.example`) |
+| Ce qui est en ligne | `GET /api/v1/version` |
+| Éviter la mise en veille | Workflow « Réveiller l'application Streamlit » : un vrai navigateur visite l'application toutes les heures (variable de dépôt `STREAMLIT_URL`) |
 
 ## API
 
@@ -136,7 +118,7 @@ La pile `deploy/` place Caddy (HTTPS automatique, accès restreint facultatif, s
 - Les montants, le total HT, le total à payer et la date d'échéance sont toujours calculés par le serveur ; tout champ inconnu est refusé.
 - Le bloc `issuer` est facultatif : à défaut, l'émetteur de la configuration est utilisé.
 - Erreurs au format `application/problem+json` (RFC 9457), avec la liste `errors` des champs invalides.
-- Autres points d'accès : `GET /api/v1/issuer` (émetteur configuré), `GET /api/v1/site` (mentions légales), `GET /api/v1/version`, `GET /actuator/health`.
+- Autres points d'accès : `GET /api/v1/issuer` (émetteur configuré), `GET /api/v1/site` (mentions légales), `GET /api/v1/version`, `GET /_stcore/health` (santé de Streamlit).
 
 | Champ | Règle |
 |---|---|
@@ -150,9 +132,9 @@ La pile `deploy/` place Caddy (HTTPS automatique, accès restreint facultatif, s
 
 ## Sécurité
 
-- Données saisies échappées dans le gabarit ; aucune ressource externe chargée pendant le rendu du PDF.
-- Validation stricte côté serveur, corps limité à 256 Ko, 30 PDF par minute et par adresse réelle du visiteur, 2 à 4 rendus simultanés au maximum.
-- En-têtes de sécurité (CSP stricte, HSTS, X-Frame-Options, nosniff), aucune trace d'erreur renvoyée au client.
+- Aucune ressource externe chargée pendant le rendu du PDF ; caractères absents de la police remplacés par « ? ».
+- Validation stricte côté serveur, corps limité à 256 Ko, 30 PDF par minute et par adresse, 2 rendus simultanés au maximum.
+- En-têtes `nosniff` et `Referrer-Policy`, aucune trace d'erreur renvoyée au client ; HTTPS et en-têtes de transport fournis par Streamlit.
 - Aucun contenu de facture dans les journaux (identifiants techniques uniquement).
 - Hook `pre-commit` et CI : refus des fichiers internes, des tirets longs et des secrets (gitleaks) ; alertes de vulnérabilités Dependabot actives.
 
@@ -167,4 +149,4 @@ Les branches de pull request sont temporaires et supprimées après fusion.
 
 ## Licence
 
-MIT. La police Carlito est distribuée sous licence SIL Open Font License (`backend/src/main/resources/fonts/OFL.txt`).
+MIT. La police Carlito est distribuée sous licence SIL Open Font License (`facture/polices/OFL.txt`).

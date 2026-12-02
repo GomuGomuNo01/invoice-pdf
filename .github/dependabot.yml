@@ -1,8 +1,8 @@
 version: 2
 # Toutes les mises à jour arrivent sur dev, jamais directement sur main.
 updates:
-  - package-ecosystem: maven
-    directory: /backend
+  - package-ecosystem: pip
+    directory: /
     target-branch: dev
     schedule:
       interval: weekly
@@ -36,18 +36,3 @@ updates:
     target-branch: dev
     schedule:
       interval: monthly
-  - package-ecosystem: docker
-    directories:
-      - /
-      - /backend
-      - /frontend
-    target-branch: dev
-    schedule:
-      interval: monthly
-    # Les images suivent les versions utilisées et testées en CI (Java 21, Node 24).
-    # Un changement de version majeure se décide et se teste à part, pas par Dependabot.
-    ignore:
-      - dependency-name: eclipse-temurin
-        update-types: ["version-update:semver-major"]
-      - dependency-name: node
-        update-types: ["version-update:semver-major"]

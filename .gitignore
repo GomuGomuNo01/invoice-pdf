@@ -10,14 +10,11 @@ AUDIT*.md
 !.env.example
 !.env.prod.example
 
-# Backend
-backend/target/
-*.class
+# Journaux
 *.log
 
 # Frontend
 frontend/node_modules/
-frontend/dist/
 frontend/coverage/
 frontend/test-results/
 frontend/playwright-report/
@@ -31,3 +28,12 @@ frontend/playwright-report/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+
+frontend/dist/

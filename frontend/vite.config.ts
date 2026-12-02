@@ -2,9 +2,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const backend = process.env.VITE_BACKEND_URL ?? 'http://localhost:8080';
+const backend = process.env.VITE_BACKEND_URL ?? 'http://localhost:8501';
 
 export default defineConfig({
+  // Adresses relatives : sur Streamlit Community Cloud, l'application est servie sous /~/+/ (dans un cadre).
+  base: './',
   plugins: [react()],
   server: {
     port: 5173,
@@ -18,6 +20,9 @@ export default defineConfig({
     proxy: { '/api': { target: backend, changeOrigin: false } },
   },
   build: {
+    // Le build est versionné : Streamlit Community Cloud n'exécute pas npm.
+    outDir: '../webapp/static',
+    emptyOutDir: true,
     sourcemap: false,
   },
   test: {

@@ -1,0 +1,45 @@
+# Empêche l'application de s'endormir sur Streamlit Community Cloud (veille après environ 12 h sans visite).
+# Un ping HTTP ne suffit pas : un vrai navigateur ouvre la page (.github/scripts/reveil_streamlit.py),
+# réveille l'application si besoin et vérifie que l'interface s'affiche.
+# Inactif tant que la variable de dépôt STREAMLIT_URL n'est pas définie
+# (Settings > Secrets and variables > Actions > Variables).
+# GitHub suspend les tâches planifiées après 60 jours sans activité sur le dépôt.
+name: Réveiller l'application Streamlit
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reveil-streamlit
+  cancel-in-progress: false
+
+jobs:
+  visite:
+    if: ${{ vars.STREAMLIT_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Installer Playwright et Chromium
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Visiter l'application
+        env:
+          STREAMLIT_URL: ${{ vars.STREAMLIT_URL }}
+        run: python .github/scripts/reveil_streamlit.py
+      - name: Joindre la capture en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capture-echec
+          path: reveil-echec.png
+          if-no-files-found: ignore
