@@ -227,7 +227,12 @@ def _total_ht(pdf: _Facture, facture: FactureCalculee) -> None:
 
 def _pied(pdf: _Facture, facture: FactureCalculee, emetteur: Emetteur) -> None:
     """Mentions : titre en italique, notes éventuelles, TVA non applicable, IBAN."""
-    lignes_notes = (facture.notes or "").count("\n") + 1 if facture.notes else 0
+    lignes_notes = 0
+    if facture.notes:
+        # Lignes réellement occupées une fois le texte replié à la largeur de la page
+        pdf.set_font(FAMILLE, "", CORPS)
+        lignes_notes = len(pdf.multi_cell(LARGEUR_UTILE, INTERLIGNE, nettoyer(facture.notes), dry_run=True,
+                                          output="LINES"))
     hauteur = 10 + INTERLIGNE * (3 + lignes_notes + (1 if emetteur.iban else 0))
     if pdf.get_y() + hauteur > pdf.h - MARGE_BAS:
         pdf.add_page()

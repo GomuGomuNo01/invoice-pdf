@@ -22,8 +22,8 @@ REGEX_TELEPHONE = re.compile(r"^[0-9+().\- ]{0,30}$")
 REGEX_IBAN = re.compile(r"^$|^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{10,38}$")
 REGEX_EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 # Caractères de contrôle refusés, sauf retour à la ligne et tabulation dans les champs multilignes
-CONTROLE_SIMPLE = re.compile(r"[\x00-\x1f\x7f]")
-CONTROLE_MULTILIGNE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+CONTROLE_SIMPLE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+CONTROLE_MULTILIGNE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 
 MAX_LIGNES = 100
 MAX_NOM = 120

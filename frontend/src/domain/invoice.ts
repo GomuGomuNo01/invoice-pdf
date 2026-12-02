@@ -30,9 +30,9 @@ export const LIMITS = {
 
 // Caractères de contrôle interdits (sauf \t \n \r pour les champs multilignes).
 // eslint-disable-next-line no-control-regex
-const SINGLE_LINE = /^[^\u0000-\u001F\u007F]*$/;
+const SINGLE_LINE = /^[^\u0000-\u001F\u007F-\u009F]*$/;
 // eslint-disable-next-line no-control-regex
-const MULTI_LINE = /^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]*$/;
+const MULTI_LINE = /^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]*$/;
 const CONTROL_MESSAGE = 'Le texte contient des caractères non autorisés.';
 
 export interface LineDraft {

@@ -124,3 +124,15 @@ def test_adresse_client_selon_entete():
     assert limites.adresse_client({"cf-connecting-ip": "1.2.3.4, 5.6.7.8"}, "cf-connecting-ip", "9.9.9.9") == "1.2.3.4"
     assert limites.adresse_client({}, "cf-connecting-ip", "9.9.9.9") == "9.9.9.9"
     assert limites.adresse_client({"cf-connecting-ip": "1.2.3.4"}, None, "9.9.9.9") == "9.9.9.9"
+
+
+def test_pied_reste_groupe_quand_la_note_est_longue(client, facture):
+    from pypdf import PdfReader
+    import io
+
+    facture["lines"] = [{"description": "x", "quantity": 1, "unit": None, "unitPrice": 1}] * 21
+    facture["notes"] = "mot " * 240
+    pages = PdfReader(io.BytesIO(post(client, facture).content)).pages
+    for page in pages:
+        texte = page.extract_text()
+        assert ("Conditions de paiement et mentions" in texte) == ("TVA non applicable" in texte)

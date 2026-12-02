@@ -63,3 +63,8 @@ def test_emetteur():
     assert "issuer.name" in champs(modif(issuer={"name": "x" * 121}))
     assert "issuer.email" in champs(modif(issuer={"email": "pas un email"}))
     assert champs(modif(issuer={"name": "Atelier", "email": "a@b.fr"})) == {}
+
+
+def test_caracteres_de_controle_c1_refuses():
+    assert "notes" in champs(modif(notes="a\u0085b"))
+    assert "client.name" in champs(modif(client={"name": "a\u009fb", "addressLines": []}))
