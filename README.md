@@ -5,7 +5,7 @@
 
 Application web pour faire ses factures en quelques minutes : on remplit un formulaire simple, l'aperçu se met à jour en direct, et on télécharge un PDF propre au format A4.
 
-**En ligne : voir le champ « About » du dépôt (hébergée sur Streamlit Community Cloud).**
+**En ligne : https://facture-pdf-gomu.streamlit.app** (hébergée sur Streamlit Community Cloud).
 
 ![Formulaire et aperçu, thème clair](captures/bureau-clair.png)
 
@@ -82,7 +82,7 @@ cd frontend && npm run captures    # regénère le dossier captures/
 
 ## Mise en ligne et exploitation
 
-Hébergement : Streamlit Community Cloud (share.streamlit.io), dépôt `GomuGomuNo01/invoice-pdf`, branche `main`, fichier `app.py`. Chaque nouveau commit de `main` redéploie l'application. Les routes ne se rechargent qu'au démarrage : après un changement de routes, utiliser « Reboot app ».
+Hébergement : Streamlit Community Cloud (share.streamlit.io), dépôt `GomuGomuNo01/invoice-pdf`, branche `dev`, fichier `app.py`. Chaque nouveau commit de `dev` redéploie l'application ; `main` reçoit les mêmes versions par pull request et doit rester au même niveau que `dev`. Les routes ne se rechargent qu'au démarrage : après un changement de routes, utiliser « Reboot app ».
 
 | Besoin | Outil |
 |---|---|
