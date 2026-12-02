@@ -26,7 +26,8 @@ export class ApiError extends Error {
   }
 }
 
-const API = '/api/v1';
+// Adresse relative : l'application peut être servie sous un préfixe (Streamlit Community Cloud : /~/+/).
+const API = './api/v1';
 
 /** Informations légales du site (null si non configurées). */
 export interface SiteInfo {

@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 const backend = process.env.VITE_BACKEND_URL ?? 'http://localhost:8501';
 
 export default defineConfig({
+  // Adresses relatives : sur Streamlit Community Cloud, l'application est servie sous /~/+/ (dans un cadre).
+  base: './',
   plugins: [react()],
   server: {
     port: 5173,
