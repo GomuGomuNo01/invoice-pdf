@@ -207,8 +207,13 @@ class EntetesSecurite:
         await self.app(scope, receive, envoyer)
 
 
+async def _debug(request: Request) -> Response:  # TEMPORAIRE
+    return JSONResponse({"client": request.client.host if request.client else None, "headers": {k: v for k, v in request.headers.items() if k.lower() not in ("cookie", "authorization")}})
+
+
 def creer_routes() -> list:
     return [
+        Route("/api/v1/_debug", _debug, methods=["GET"]),
         Route("/", accueil, methods=["GET"]),
         Route("/index.html", accueil, methods=["GET"]),
         Route("/theme-init.js", theme_init, methods=["GET"]),
