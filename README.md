@@ -43,7 +43,7 @@ Navigateur (React)  --HTTPS-->  Streamlit Community Cloud  -->  app.py (st.App)
 
 | Partie | Technologies |
 |---|---|
-| Serveur | Python 3.12, Streamlit 1.65 (`st.App` : routes Starlette), fpdf2 |
+| Serveur | Python 3.12, Streamlit 1.67 (`st.App` : routes Starlette), fpdf2 |
 | Frontend | React 19, TypeScript, Vite, Zod 4, Vitest, Playwright, axe |
 | Police du PDF | Carlito (licence OFL, métriquement compatible avec Calibri), embarquée |
 | Hébergement | Streamlit Community Cloud (gratuit) |
@@ -82,7 +82,7 @@ cd frontend && npm run captures    # regénère le dossier captures/
 
 ## Mise en ligne et exploitation
 
-Hébergement : Streamlit Community Cloud (share.streamlit.io), dépôt `GomuGomuNo01/invoice-pdf`, branche `dev`, fichier `app.py`. Chaque nouveau commit de `dev` redéploie l'application ; `main` reçoit les mêmes versions par pull request et doit rester au même niveau que `dev`. Les routes ne se rechargent qu'au démarrage : après un changement de routes, utiliser « Reboot app ».
+Hébergement : Streamlit Community Cloud (share.streamlit.io), dépôt `GomuGomuNo01/invoice-pdf`, branche `main`, fichier `app.py`, Python 3.12 (réglage « Advanced settings »). Chaque nouveau commit de `main` redéploie l'application : on développe sur `dev`, puis on livre par pull request vers `main`. Les routes ne se rechargent qu'au démarrage : après un changement de routes, utiliser « Reboot app ».
 
 | Besoin | Outil |
 |---|---|
