@@ -8,7 +8,8 @@ name: Réveiller l'application Streamlit
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # Quatre créneaux par heure, hors minutes pleines : GitHub retarde ou saute souvent les tâches planifiées.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
