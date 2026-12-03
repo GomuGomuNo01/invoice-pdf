@@ -88,7 +88,7 @@ Hébergement : Streamlit Community Cloud (share.streamlit.io), dépôt `GomuGomu
 |---|---|
 | Réglages (émetteur par défaut, mentions légales) | Settings > Secrets de l'application (mêmes noms que `.env.example`) |
 | Ce qui est en ligne | `GET /api/v1/version` |
-| Éviter la mise en veille | Workflow « Réveiller l'application Streamlit » : un vrai navigateur visite l'application toutes les heures (variable de dépôt `STREAMLIT_URL`) |
+| Éviter la mise en veille | Workflow « Réveiller l'application Streamlit » : un vrai navigateur visite l'application, quatre créneaux par heure (GitHub n'en garantit aucun ; variable de dépôt `STREAMLIT_URL`) |
 
 ## API
 
